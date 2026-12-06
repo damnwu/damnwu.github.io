@@ -1,10 +1,10 @@
 {
-  "total_count": 3,
+  "total_count": 2,
   "games": [
     {
       "appid": 570,
       "name": "Dota 2",
-      "playtime_2weeks": 388,
+      "playtime_2weeks": 400,
       "playtime_forever": 32665,
       "img_icon_url": "48eb825bb93787945065b460bdc109e395384ebf",
       "playtime_windows_forever": 32665,
@@ -19,17 +19,6 @@
       "playtime_forever": 146,
       "img_icon_url": "3d9f5bc971d44398aef740c0d8e79a358be2e800",
       "playtime_windows_forever": 146,
-      "playtime_mac_forever": 0,
-      "playtime_linux_forever": 0,
-      "playtime_deck_forever": 0
-    },
-    {
-      "appid": 239140,
-      "name": "Dying Light",
-      "playtime_2weeks": 6,
-      "playtime_forever": 327,
-      "img_icon_url": "d575b4ba3480fe20aaeda8e8f498c3e47033069d",
-      "playtime_windows_forever": 327,
       "playtime_mac_forever": 0,
       "playtime_linux_forever": 0,
       "playtime_deck_forever": 0
