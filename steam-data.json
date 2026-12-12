@@ -1,13 +1,13 @@
 {
-  "total_count": 2,
+  "total_count": 3,
   "games": [
     {
       "appid": 570,
       "name": "Dota 2",
-      "playtime_2weeks": 468,
-      "playtime_forever": 32942,
+      "playtime_2weeks": 503,
+      "playtime_forever": 32978,
       "img_icon_url": "48eb825bb93787945065b460bdc109e395384ebf",
-      "playtime_windows_forever": 32942,
+      "playtime_windows_forever": 32978,
       "playtime_mac_forever": 0,
       "playtime_linux_forever": 0,
       "playtime_deck_forever": 0
@@ -19,6 +19,17 @@
       "playtime_forever": 146,
       "img_icon_url": "3d9f5bc971d44398aef740c0d8e79a358be2e800",
       "playtime_windows_forever": 146,
+      "playtime_mac_forever": 0,
+      "playtime_linux_forever": 0,
+      "playtime_deck_forever": 0
+    },
+    {
+      "appid": 3241660,
+      "name": "R.E.P.O.",
+      "playtime_2weeks": 1,
+      "playtime_forever": 141,
+      "img_icon_url": "b8bf4770408fc369e15cebd42e0026a27b67aaa8",
+      "playtime_windows_forever": 141,
       "playtime_mac_forever": 0,
       "playtime_linux_forever": 0,
       "playtime_deck_forever": 0
