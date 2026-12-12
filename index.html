@@ -2721,11 +2721,15 @@
         art.setAttribute('aria-hidden', 'true');
         const initials = game.name.split(/ +/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase();
         art.textContent = initials;
-        if (game.icon) {
+        const icons = [...new Set([game.discordIcon, game.icon].filter(Boolean))];
+        if (icons.length) {
             const img = new Image();
             img.alt = '';
             img.onload = () => art.replaceChildren(img);
-            img.src = game.icon;
+            img.onerror = () => {
+                if (icons.length) img.src = icons.shift();
+            };
+            img.src = icons.shift();
         }
         return art;
     }
