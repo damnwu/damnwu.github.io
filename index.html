@@ -973,41 +973,43 @@
         }
 
         .dc-games-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+            gap: 7px;
+            margin: 8px 0;
+        }
+        .game-entry, #game-search, #game-pages button {
+            background: #191c29;
+            border: 1px solid #ffffff14;
+            border-radius: 11px;
+            padding: 8px;
+            color: #e6e8fa;
+            font-family: inherit;
+        }
+        .game-entry {
             display: flex;
+            gap: 9px;
             align-items: center;
-            gap: 8px;
-            margin-top: 8px;
-            flex-wrap: wrap;
+            overflow-wrap: anywhere;
+            font-size: .82rem;
+            font-weight: 600;
         }
-
-        .dc-game-thumb {
-            width: 34px;
-            height: 34px;
-            border-radius: 9px;
-            object-fit: cover;
-            border: 1.5px solid rgba(255, 255, 255, 0.12);
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            background: rgba(255, 255, 255, 0.05);
-            cursor: pointer;
+        .game-entry.playing { border-color: #23a55a; background: #123026; }
+        .game-entry small { display: block; color: #61df9a; margin-top: 3px; }
+        .game-art {
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg,#594599,#30345d);
+            color: white;
+            overflow: hidden;
+            flex: none;
         }
-
-        .dc-game-thumb:hover {
-            transform: translateY(-3px) scale(1.18);
-            border-color: var(--secondary);
-            box-shadow: 0 4px 14px rgba(6, 182, 212, 0.4);
-            z-index: 5;
-        }
-
-        .dc-game-thumb.now-playing {
-            border-color: #23a55a;
-            box-shadow: 0 0 12px rgba(35, 165, 90, 0.8);
-            animation: pulseGame 2s infinite;
-        }
-
-        @keyframes pulseGame {
-            0%, 100% { transform: scale(1); border-color: #23a55a; }
-            50% { transform: scale(1.1); border-color: #57f287; }
-        }
+        .game-entry .game-art { width: 34px; height: 34px; border-radius: 9px; }
+        .game-art img { width: 100%; height: 100%; object-fit: cover; }
+        #game-search { width: 100%; margin-top: 6px; }
+        #game-pages:not([hidden]) { display:flex; align-items:center; justify-content:space-between; color:#a5b4fc; font-size:.8rem; }
+        #game-pages button { cursor:pointer; padding: 7px 16px; }
+        #game-pages button:disabled { opacity:.4; cursor:default; }
 
         .dc-card-content {
             padding: 0 24px 24px;
@@ -1954,22 +1956,24 @@
                     <!-- Custom Status Bubble (shown ONLY if user has an active custom status in Discord) -->
                     <div class="dc-custom-status" id="dc-custom-status" style="display: none;"></div>
 
-                    <!-- Games Collection (Auto-expands on game launch) -->
                     <div id="dc-games-section" style="display: none; margin-bottom: 14px;">
                         <div class="dc-box-title" style="display: flex; justify-content: space-between; align-items: center;">
                             <span>Коллекция игр</span>
                             <span id="dc-games-count" style="font-size: 0.72rem; color: #a5b4fc; font-family: var(--font-mono);"></span>
                         </div>
-                        <div class="dc-games-row" id="dc-games-collection">
-                            <!-- Populated dynamically ONLY when a game is launched -->
+                        <input hidden type="search" id="game-search" placeholder="Найти игру" aria-label="Поиск по коллекции">
+                        <div class="dc-games-row" id="dc-games-collection"></div>
+                        <div hidden id="game-pages">
+                            <button type="button" aria-label="Предыдущая страница">←</button>
+                            <span aria-live="polite"></span>
+                            <button type="button" aria-label="Следующая страница">→</button>
                         </div>
                     </div>
 
                     <!-- Activity Box (Playing Dota 2 / Spotify) -->
                     <div class="dc-box-title">Активность</div>
                     <div class="dc-activity-card" id="dc-activity-box">
-                        <img src="https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/570/header.jpg" 
-                             alt="Dota 2" class="dc-activity-icon" id="dc-act-icon">
+                        <span class="game-art dc-activity-icon"><i class="fab fa-discord"></i></span>
                         <div class="dc-activity-details">
                             <div class="dc-activity-type" id="dc-act-type">В сети через Desktop</div>
                             <div class="dc-activity-title" id="dc-act-title">Discord Desktop</div>
@@ -2209,6 +2213,7 @@
     <!-- ==============================================
          CLIENT-SIDE JAVASCRIPT & INTERACTION ENGINE
          ============================================== -->
+    <script src="games.js"></script>
     <script>
     /* ========================================================
        1. SYNTHESIZED WEB AUDIO SFX (Zero external dependencies)
@@ -2699,90 +2704,87 @@
     }
     syncGitHubRepos();
 
-    // --- E. Dynamic Game Collection (100% Live, No Stock Games) ---
-    let activeGameName = null;
+    const searchGames = document.getElementById('game-search');
+    const pages = document.getElementById('game-pages');
+    const pageSize = 6;
+    const plural = new Intl.PluralRules('ru');
+    let page = 0;
+    let playing = new Set();
+    let collection = [];
+    try {
+        collection = GameLibrary.merge(JSON.parse(localStorage.getItem('damnwu_live_games')));
+    } catch {}
 
-    function getGameCollection() {
-        try {
-            // Используем чистый ключ, старые стоковые игры полностью удалены
-            const raw = localStorage.getItem('damnwu_live_games');
-            if (raw) {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed)) return parsed;
-            }
-        } catch(e) {}
-        return [];
+    function gameArt(game, activity = false) {
+        const art = document.createElement('span');
+        art.className = activity ? 'game-art dc-activity-icon' : 'game-art';
+        art.setAttribute('aria-hidden', 'true');
+        const initials = game.name.split(/ +/).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase();
+        art.textContent = initials;
+        if (game.icon) {
+            const img = new Image();
+            img.alt = '';
+            img.onload = () => art.replaceChildren(img);
+            img.src = game.icon;
+        }
+        return art;
     }
 
-    function saveGameCollection(list) {
-        try {
-            localStorage.setItem('damnwu_live_games', JSON.stringify(list));
-        } catch(e) {}
+    function updateGames(source) {
+        collection = GameLibrary.merge(collection, source);
+        try { localStorage.setItem('damnwu_live_games', JSON.stringify(collection)); } catch {}
+        renderGamesCollection();
     }
 
     function renderGamesCollection() {
-        const section = document.getElementById('dc-games-section');
-        const container = document.getElementById('dc-games-collection');
-        if (!container || !section) return;
-
-        const games = getGameCollection();
-
-        if (games.length === 0) {
-            section.style.display = 'none';
-            return;
-        }
-
-        section.style.display = 'block';
-        const countEl = document.getElementById('dc-games-count');
-        if (countEl) countEl.textContent = `${games.length} ${games.length === 1 ? 'игра' : 'игр'}`;
-
-        container.innerHTML = '';
-        games.forEach(g => {
-            const img = document.createElement('img');
-            img.src = g.icon;
-            img.className = 'dc-game-thumb';
-            img.alt = g.name;
-            img.title = g.name;
-
-            if (activeGameName && g.name.toLowerCase() === activeGameName.toLowerCase()) {
-                img.classList.add('now-playing');
-                img.title = `⚡ Сейчас запущена: ${g.name}`;
+        const count = collection.length;
+        document.getElementById('dc-games-section').style.display = count ? 'block' : 'none';
+        const noun = {one:'игра', few:'игры'}[plural.select(count)] || 'игр';
+        document.getElementById('dc-games-count').textContent = count + ' ' + noun;
+        searchGames.hidden = count <= pageSize;
+        const query = GameLibrary.key(searchGames.value);
+        const active = g => playing.has(GameLibrary.key(g.name));
+        const matches = collection.filter(g => GameLibrary.key(g.name).includes(query))
+            .sort((a,b) => Number(active(b)) - Number(active(a)));
+        const total = Math.ceil(matches.length / pageSize);
+        page = Math.max(0, Math.min(page, total - 1));
+        pages.hidden = total <= 1;
+        pages.firstElementChild.disabled = page === 0;
+        pages.lastElementChild.disabled = page + 1 >= total;
+        pages.querySelector('span').textContent = (page + 1) + ' / ' + total;
+        const grid = document.getElementById('dc-games-collection');
+        grid.textContent = matches.length ? '' : 'Игр не найдено';
+        for (const game of matches.slice(page * pageSize, (page + 1) * pageSize)) {
+            const entry = document.createElement('div');
+            entry.className = 'game-entry';
+            const label = document.createElement('span');
+            label.textContent = game.name;
+            if (active(game)) {
+                entry.classList.add('playing');
+                const status = document.createElement('small');
+                status.textContent = '● Сейчас играет';
+                label.append(status);
             }
-
-            img.onerror = () => {
-                img.style.display = 'none';
-            };
-
-            container.appendChild(img);
-        });
-    }
-
-    function registerLaunchedGame(name, iconUrl) {
-        if (!name || typeof name !== 'string') return;
-        const trimmed = name.trim();
-        if (!trimmed || trimmed.toLowerCase() === 'custom status') return;
-
-        let list = getGameCollection();
-        const existingIdx = list.findIndex(g => g.name.toLowerCase() === trimmed.toLowerCase());
-
-        if (existingIdx === -1) {
-            // Игра впервые запущена! Добавляем в коллекцию
-            list.push({
-                name: trimmed,
-                icon: iconUrl || 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/570/header.jpg',
-                discoveredAt: Date.now()
-            });
-            saveGameCollection(list);
-            renderGamesCollection();
-            showToast(`🎮 Добавлено в коллекцию: ${trimmed}`);
-        } else if (iconUrl && list[existingIdx].icon !== iconUrl) {
-            list[existingIdx].icon = iconUrl;
-            saveGameCollection(list);
-            renderGamesCollection();
+            entry.append(gameArt(game), label);
+            grid.append(entry);
         }
     }
 
+    searchGames.oninput = () => { page = 0; renderGamesCollection(); };
+    pages.firstElementChild.onclick = () => { page--; renderGamesCollection(); };
+    pages.lastElementChild.onclick = () => { page++; renderGamesCollection(); };
     renderGamesCollection();
+    // A push by GITHUB_TOKEN may not trigger a GitHub Pages rebuild.
+    async function loadHistory(url) {
+        try {
+            const response = await fetch(url, {cache:'no-cache'});
+            if (response.ok) updateGames(await response.json());
+        } catch (error) { console.warn('Game history unavailable', error); }
+    }
+    loadHistory('games.json');
+    if (location.hostname === 'damnwu.github.io') {
+        loadHistory('https://raw.githubusercontent.com/damnwu/damnwu.github.io/main/games.json');
+    }
 
     // --- B. Live Steam Activity Sync (from steam-data.json or API) ---
     async function syncSteamLive() {
@@ -2792,6 +2794,7 @@
             const data = await resp.json();
             
             if (data && data.games) {
+                updateGames(GameLibrary.steam(data.games));
                 // Find Dota 2
                 const dota = data.games.find(g => g.appid === 570);
                 if (dota) {
@@ -2927,9 +2930,11 @@
 
         // 7. Активность (Spotify или Игра)
         const actBox = document.getElementById('dc-activity-box');
+        const gamesNow = GameLibrary.discord(d.activities || []);
+        playing = new Set(gamesNow.map(g => GameLibrary.key(g.name)));
+        updateGames(gamesNow);
         if (actBox) {
-            if (d.listening_to_spotify && d.spotify) {
-                activeGameName = null;
+            if (!gamesNow.length && d.listening_to_spotify && d.spotify) {
                 actBox.innerHTML = `
                     <img src="${d.spotify.album_art_url}" class="dc-activity-icon" alt="Spotify" style="border-radius: 8px;">
                     <div class="dc-activity-details">
@@ -2939,34 +2944,20 @@
                         <div class="dc-activity-timer" style="color: #1db954;"><i class="fas fa-play"></i> Сейчас играет</div>
                     </div>
                 `;
-            } else if (d.activities && d.activities.length > 0) {
-                const game = d.activities.find(a => a.type === 0);
-                if (game) {
-                    activeGameName = game.name;
-                    let imgUrl = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/570/header.jpg';
-                    if (game.assets && game.assets.large_image) {
-                        imgUrl = game.assets.large_image.startsWith('mp:external')
-                            ? 'https://' + game.assets.large_image.replace(/mp:external\/[^\/]+\//, '')
-                            : `https://cdn.discordapp.com/app-assets/${game.application_id}/${game.assets.large_image}.png`;
-                    }
-
-                    // Автоматически добавляем запущенную игру в историю и коллекцию!
-                    registerLaunchedGame(game.name, imgUrl);
-
-                    actBox.innerHTML = `
-                        <img src="${imgUrl}" class="dc-activity-icon" alt="${game.name}">
-                        <div class="dc-activity-details">
-                            <div class="dc-activity-type"><i class="fas fa-gamepad"></i> Играет в игру</div>
-                            <div class="dc-activity-title">${game.name}</div>
-                            <div class="dc-activity-state">${game.details || game.state || 'В игре'}</div>
-                            <div class="dc-activity-timer"><i class="far fa-clock"></i> Активен сейчас</div>
-                        </div>
-                    `;
-                } else {
-                    activeGameName = null;
-                }
+            } else if (gamesNow.length) {
+                const game = d.activities.find(a => a.type === 0 && a.name);
+                const current = collection.find(g => GameLibrary.key(g.name) === GameLibrary.key(game.name));
+                actBox.innerHTML = `
+                    <div class="dc-activity-details">
+                        <div class="dc-activity-type"><i class="fas fa-gamepad"></i> Играет в игру</div>
+                        <div class="dc-activity-title"></div>
+                        <div class="dc-activity-state"></div>
+                        <div class="dc-activity-timer"><i class="far fa-clock"></i> Активен сейчас</div>
+                    </div>`;
+                actBox.prepend(gameArt(current || gamesNow[0], true));
+                actBox.querySelector('.dc-activity-title').textContent = game.name;
+                actBox.querySelector('.dc-activity-state').textContent = game.details || game.state || 'В игре';
             } else {
-                activeGameName = null;
                 // Если нет игр: проверяем, оффлайн ли пользователь
                 if (currentStatus === 'offline') {
                     actBox.innerHTML = `
@@ -2999,7 +2990,6 @@
                 }
             }
         }
-        renderGamesCollection();
     }
 
     async function syncDiscordPresence() {
