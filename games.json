@@ -1,25 +1,34 @@
 [
   {
+    "applicationId": "1461154307171811401",
+    "discordIcon": "https://cdn.discordapp.com/app-icons/1461154307171811401/a1c43f46f274856e6fb9edc8afda149d.png",
     "name": "ARKNIGHTS: ENDFIELD",
     "icon": "",
-    "lastPlayed": 1797103516708
+    "lastPlayed": 1797104812578
   },
   {
+    "applicationId": "1124351832454615120",
+    "discordIcon": "https://cdn.discordapp.com/app-icons/1124351832454615120/36fc922dc5340d1ab5a8aca0c437d078.png",
     "name": "Detroit: Become Human",
     "icon": "https://media.steampowered.com/steamcommunity/public/images/apps/1222140/3d9f5bc971d44398aef740c0d8e79a358be2e800.jpg",
     "lastPlayed": 0
   },
   {
+    "applicationId": "356875988589740042",
+    "discordIcon": "https://cdn.discordapp.com/app-icons/356875988589740042/6b4b3fa4c83555d3008de69d33a60588.png",
     "name": "Dota 2",
     "icon": "https://media.steampowered.com/steamcommunity/public/images/apps/570/48eb825bb93787945065b460bdc109e395384ebf.jpg",
     "lastPlayed": 0
   },
   {
+    "applicationId": "1402418239342120960",
+    "discordIcon": "https://cdn.discordapp.com/app-icons/1402418239342120960/ea86f6c52576847a7cb81f1c1faa18a3.png",
     "name": "osu!",
     "icon": "",
     "lastPlayed": 0
   },
   {
+    "discordIcon": "https://cdn.discordapp.com/app-icons/1257819671114289184/fb528a20677f93d8f365fac88e3f0713.png",
     "name": "Zenless Zone Zero",
     "icon": "",
     "lastPlayed": 0
