@@ -1,5 +1,5 @@
 {
-  "total_count": 3,
+  "total_count": 4,
   "games": [
     {
       "appid": 570,
@@ -19,6 +19,17 @@
       "playtime_forever": 146,
       "img_icon_url": "3d9f5bc971d44398aef740c0d8e79a358be2e800",
       "playtime_windows_forever": 146,
+      "playtime_mac_forever": 0,
+      "playtime_linux_forever": 0,
+      "playtime_deck_forever": 0
+    },
+    {
+      "appid": 730,
+      "name": "Counter-Strike 2",
+      "playtime_2weeks": 19,
+      "playtime_forever": 2642,
+      "img_icon_url": "8dbc71957312bbd3baea65848b545be9eae2a355",
+      "playtime_windows_forever": 2642,
       "playtime_mac_forever": 0,
       "playtime_linux_forever": 0,
       "playtime_deck_forever": 0
