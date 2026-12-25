@@ -1,13 +1,13 @@
 {
-  "total_count": 6,
+  "total_count": 7,
   "games": [
     {
       "appid": 570,
       "name": "Dota 2",
-      "playtime_2weeks": 436,
-      "playtime_forever": 33272,
+      "playtime_2weeks": 399,
+      "playtime_forever": 33309,
       "img_icon_url": "48eb825bb93787945065b460bdc109e395384ebf",
-      "playtime_windows_forever": 33272,
+      "playtime_windows_forever": 33309,
       "playtime_mac_forever": 0,
       "playtime_linux_forever": 0,
       "playtime_deck_forever": 0
@@ -15,10 +15,10 @@
     {
       "appid": 730,
       "name": "Counter-Strike 2",
-      "playtime_2weeks": 140,
-      "playtime_forever": 2762,
+      "playtime_2weeks": 275,
+      "playtime_forever": 2897,
       "img_icon_url": "8dbc71957312bbd3baea65848b545be9eae2a355",
-      "playtime_windows_forever": 2762,
+      "playtime_windows_forever": 2897,
       "playtime_mac_forever": 0,
       "playtime_linux_forever": 0,
       "playtime_deck_forever": 0
@@ -26,10 +26,10 @@
     {
       "appid": 365670,
       "name": "Blender",
-      "playtime_2weeks": 53,
-      "playtime_forever": 291,
+      "playtime_2weeks": 73,
+      "playtime_forever": 311,
       "img_icon_url": "48733cd333eea6e40711a1b9c6dde32ffe363ced",
-      "playtime_windows_forever": 291,
+      "playtime_windows_forever": 311,
       "playtime_mac_forever": 0,
       "playtime_linux_forever": 0,
       "playtime_deck_forever": 0
@@ -52,6 +52,17 @@
       "playtime_forever": 182,
       "img_icon_url": "609f27278aa70697c13bf99f32c5a0248c381f9d",
       "playtime_windows_forever": 182,
+      "playtime_mac_forever": 0,
+      "playtime_linux_forever": 0,
+      "playtime_deck_forever": 0
+    },
+    {
+      "appid": 412220,
+      "name": "DDNet",
+      "playtime_2weeks": 13,
+      "playtime_forever": 195,
+      "img_icon_url": "fd98ee937665b65eeb4309d04709abad88c7dfa6",
+      "playtime_windows_forever": 195,
       "playtime_mac_forever": 0,
       "playtime_linux_forever": 0,
       "playtime_deck_forever": 0
