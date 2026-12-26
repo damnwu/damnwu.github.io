@@ -26,6 +26,12 @@
     "lastPlayed": 0
   },
   {
+    "discordIcon": "",
+    "name": "DDNet",
+    "icon": "https://media.steampowered.com/steamcommunity/public/images/apps/412220/fd98ee937665b65eeb4309d04709abad88c7dfa6.jpg",
+    "lastPlayed": 0
+  },
+  {
     "applicationId": "1124351832454615120",
     "discordIcon": "https://cdn.discordapp.com/app-icons/1124351832454615120/36fc922dc5340d1ab5a8aca0c437d078.png",
     "name": "Detroit: Become Human",
